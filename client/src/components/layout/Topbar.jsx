@@ -29,7 +29,10 @@ export function Topbar({ onOpenMenu }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const currentItem = NAV_BY_PATH[pathname] || NAV_ITEMS[0]
+  const currentItem =
+    NAV_BY_PATH[pathname] ||
+    (pathname.startsWith('/archive/source/') ? NAV_BY_PATH['/archive'] : null) ||
+    NAV_ITEMS[0]
 
   const filteredNav = NAV_ITEMS.filter((item) =>
     item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()),
