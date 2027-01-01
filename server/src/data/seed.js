@@ -14,12 +14,17 @@ const buildLineage = (sources, slug) =>
     depth: parentPath.length,
   }));
 
-const upsertSource = async (data) =>
-  Source.findOneAndUpdate(
+const upsertSource = async (data) => {
+  const { accessPermissions, ...stableFields } = data;
+  return Source.findOneAndUpdate(
     { slug: data.slug },
-    { $set: data },
+    {
+      $set: stableFields,
+      $setOnInsert: { accessPermissions },
+    },
     { upsert: true, returnDocument: "after", runValidators: true },
   );
+};
 
 const upsertDerived = async (data) =>
   DerivedContent.findOneAndUpdate(
@@ -238,7 +243,7 @@ export const seedMuseumArchive = async () => {
 
   await upsertAuditLog({
     eventKey: "seed:consent:lina:interview-a:v1",
-    eventType: "consent_recorded",
+    eventType: "CONSENT_INITIALIZED",
     actor: "system",
     sourceId: interviewA._id,
     audience: "internal",
@@ -246,10 +251,15 @@ export const seedMuseumArchive = async () => {
     timestamp: new Date(),
     metadata: {
       subjectId: linaConsent.subjectId,
-      consentVersion: linaConsent.consentVersion,
-      publicUse: linaConsent.publicUse,
-      staffResearchUse: linaConsent.staffResearchUse,
-      publicTranslation: linaConsent.publicTranslation,
+      previousConsentVersion: null,
+      newConsentVersion: linaConsent.consentVersion,
+      changedPermissions: {
+        publicUse: linaConsent.publicUse,
+        staffResearchUse: linaConsent.staffResearchUse,
+        publicTranslation: linaConsent.publicTranslation,
+      },
+      decisionExplanation:
+        "Initial active consent granted for public use, staff research, and public translation.",
       status: linaConsent.status,
     },
   });

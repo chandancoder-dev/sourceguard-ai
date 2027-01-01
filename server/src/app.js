@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import mongoose from "mongoose";
 import archiveRoutes from "./routes/archiveRoutes.js";
+import consentRoutes from "./routes/consentRoutes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api", archiveRoutes);
+app.use("/api", consentRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

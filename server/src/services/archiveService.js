@@ -133,7 +133,7 @@ export const getSourceById = async (id) => {
   const [source, derivedCount, activeConsent] = await Promise.all([
     Source.findById(id).lean(),
     DerivedContent.countDocuments({ sourceIds: id }),
-    Consent.findOne({ sourceId: id, status: "active" })
+    Consent.findOne({ sourceId: id })
       .sort({ consentVersion: -1 })
       .lean(),
   ]);
@@ -168,7 +168,7 @@ export const getSourceLineage = async (id) => {
 
   const [derivedDocs, activeConsent] = await Promise.all([
     DerivedContent.find({ sourceIds: source._id }).sort({ createdAt: 1 }).lean(),
-    Consent.findOne({ sourceId: source._id, status: "active" })
+    Consent.findOne({ sourceId: source._id })
       .sort({ consentVersion: -1 })
       .lean(),
   ]);
@@ -227,7 +227,12 @@ export const getArchiveStats = async () => {
     DerivedContent.aggregate([
       { $group: { _id: "$documentType", count: { $sum: 1 } } },
     ]),
-    Consent.countDocuments({ status: "active" }),
+    Consent.aggregate([
+      { $sort: { consentVersion: -1 } },
+      { $group: { _id: "$sourceId", latest: { $first: "$$ROOT" } } },
+      { $match: { "latest.status": { $in: ["active", "partially_withdrawn"] } } },
+      { $count: "count" },
+    ]),
     AuditLog.countDocuments(),
   ]);
 
@@ -237,6 +242,9 @@ export const getArchiveStats = async () => {
     derivedByType[item._id] = item.count;
   }
 
+  const activeConsentsCount =
+    Array.isArray(activeConsents) ? activeConsents[0]?.count || 0 : activeConsents;
+
   return {
     totalSources,
     originalSources,
@@ -244,7 +252,7 @@ export const getArchiveStats = async () => {
     totalDerivedDocuments,
     totalArchiveRecords: totalSources + totalDerivedDocuments,
     derivedByType,
-    activeConsents,
+    activeConsents: activeConsentsCount,
     auditLogsCount,
     provenanceIntegrity: {
       independentSourceCount: totalSources,
