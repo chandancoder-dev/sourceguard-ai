@@ -9,19 +9,26 @@ export class ApiError extends Error {
   }
 }
 
+const chatHeaders = (audience, subjectId) => ({
+  ...(audience ? { 'x-demo-audience': audience } : {}),
+  ...(subjectId ? { 'x-demo-subject': subjectId } : {}),
+})
+
 async function request(path, options = {}) {
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || 10000)
 
   try {
+    const requestOptions = { ...options }
+    delete requestOptions.timeoutMs
     const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...requestOptions,
       headers: {
         Accept: 'application/json',
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         ...options.headers,
       },
       signal: options.signal || controller.signal,
-      ...options,
     })
 
     const contentType = response.headers.get('content-type') || ''
@@ -75,6 +82,42 @@ export const api = {
     request(`/api/consent/${encodeURIComponent(sourceId)}/evaluate`, {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  createChatSession: (payload) =>
+    request('/api/chat/sessions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  listChatSessions: ({ audience, subjectId } = {}) => {
+    const query = new URLSearchParams()
+    if (audience) query.set('audience', audience)
+    if (subjectId) query.set('subjectId', subjectId)
+    const suffix = query.toString()
+    return request(`/api/chat/sessions${suffix ? `?${suffix}` : ''}`)
+  },
+  getChatSession: (sessionId, audience, subjectId) =>
+    request(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, {
+      headers: chatHeaders(audience, subjectId),
+    }),
+  sendChatMessage: (sessionId, payload, audience, subjectId) =>
+    request(`/api/chat/sessions/${encodeURIComponent(sessionId)}/messages`, {
+      method: 'POST',
+      headers: chatHeaders(audience, subjectId),
+      body: JSON.stringify(payload),
+    }),
+  getChatSessionMessages: (sessionId, audience, subjectId) =>
+    request(`/api/chat/sessions/${encodeURIComponent(sessionId)}/messages`, {
+      headers: chatHeaders(audience, subjectId),
+    }),
+  resetChatSession: (sessionId, audience, subjectId) =>
+    request(`/api/chat/sessions/${encodeURIComponent(sessionId)}/reset`, {
+      method: 'POST',
+      headers: chatHeaders(audience, subjectId),
+    }),
+  deleteChatSession: (sessionId, audience, subjectId) =>
+    request(`/api/chat/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'DELETE',
+      headers: chatHeaders(audience, subjectId),
     }),
   getCacheStats: () => request('/api/cache/stats'),
   getAuditLogs: (limit = 8) => request(`/api/audit?limit=${encodeURIComponent(limit)}`),
