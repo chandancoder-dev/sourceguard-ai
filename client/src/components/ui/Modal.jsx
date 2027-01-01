@@ -43,26 +43,29 @@ export function Modal({
       aria-labelledby={title ? 'modal-title' : undefined}
     >
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+        className="fixed inset-0 bg-ink-950/35 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         className={[
-          'relative w-full bg-navy-900 border border-slate-700/80 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden',
+          'relative w-full bg-white border border-linen-border rounded-2xl shadow-[0_18px_48px_rgba(28,25,23,0.14)] overflow-hidden',
           SIZE_CLASSES[size] || SIZE_CLASSES.md,
         ].join(' ')}
       >
         {(title || onClose) && (
-          <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-800/80">
+          <div className="flex items-start justify-between gap-4 px-6 py-4.5 border-b border-linen-border/80">
             <div>
               {title && (
-                <h2 id="modal-title" className="text-base font-semibold text-slate-100">
+                <h2
+                  id="modal-title"
+                  className="font-serif text-xl font-medium text-ink-950 tracking-[-0.01em]"
+                >
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="text-xs text-slate-400 mt-1">{description}</p>
+                <p className="text-xs text-ink-500 mt-1">{description}</p>
               )}
             </div>
             {onClose && (
@@ -70,16 +73,16 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-1 text-slate-400 hover:text-slate-100 hover:bg-navy-800 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-ink-400 hover:text-ink-900 hover:bg-ivory-100 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
         )}
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
         {footer && (
-          <div className="flex items-center justify-end gap-2.5 px-5 py-3.5 border-t border-slate-800/80 bg-navy-950/40">
+          <div className="flex items-center justify-end gap-2.5 px-6 py-4 border-t border-linen-border/80 bg-ivory-50/80">
             {footer}
           </div>
         )}

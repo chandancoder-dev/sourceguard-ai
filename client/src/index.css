@@ -2,24 +2,42 @@
 
 @theme {
   --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
 
-  /* Dark navy/slate surface hierarchy */
-  --color-navy-950: #060b14;
-  --color-navy-900: #0b1220;
-  --color-navy-850: #0f1829;
-  --color-navy-800: #142033;
-  --color-navy-750: #19283f;
-  --color-navy-700: #22344f;
+  /* Warm editorial ivory surfaces */
+  --color-ivory-50: #faf8f4;
+  --color-ivory-100: #f4f0e8;
+  --color-ivory-200: #ece6da;
+  --color-ivory-300: #e2dacb;
 
-  /* Primary blue accent */
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  /* Warm neutral ink scale */
+  --color-ink-950: #16191d;
+  --color-ink-900: #1e2328;
+  --color-ink-700: #3d444b;
+  --color-ink-600: #555c63;
+  --color-ink-500: #6f757b;
+  --color-ink-400: #8c9196;
+
+  /* Restrained teal-blue primary accent */
+  --color-accent-50: #eff5f8;
+  --color-accent-100: #dbe8ef;
+  --color-accent-200: #bdd4e0;
+  --color-accent-600: #1f5f7a;
+  --color-accent-700: #194d63;
+  --color-accent-800: #133c4d;
+
+  /* Muted sage green (success / permitted) */
+  --color-sage-50: #eef5f1;
+  --color-sage-200: #c7dfd2;
+  --color-sage-700: #2b664b;
+
+  /* Warm neutral borders */
+  --color-linen-border: #e4ddd0;
+  --color-linen-strong: #cfc6b5;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-sans);
 }
 
@@ -27,8 +45,8 @@ html,
 body,
 #root {
   min-height: 100%;
-  background-color: var(--color-navy-950);
-  color: #e2e8f0;
+  background-color: var(--color-ivory-50);
+  color: var(--color-ink-900);
   font-family: var(--font-sans);
 }
 
@@ -38,27 +56,27 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Subtle dark scrollbar */
+/* Subtle warm scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-navy-950);
+  background: var(--color-ivory-50);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-navy-700);
+  background: var(--color-linen-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334a6b;
+  background: #b9ae9a;
 }
 
-/* Accessible focus ring utility */
+/* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-accent-600);
   outline-offset: 2px;
 }

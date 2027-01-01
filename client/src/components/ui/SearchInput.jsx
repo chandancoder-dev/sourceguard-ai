@@ -28,12 +28,12 @@ export function SearchInput({
             type="button"
             onClick={onClear}
             aria-label="Clear search"
-            className="p-0.5 text-slate-400 hover:text-slate-200 rounded cursor-pointer"
+            className="p-0.5 text-ink-400 hover:text-ink-700 rounded cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         ) : shortcut ? (
-          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-slate-400 bg-navy-800 border border-slate-700/70 rounded">
+          <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-medium text-ink-500 bg-ivory-100 border border-linen-border rounded">
             {shortcut}
           </kbd>
         ) : null

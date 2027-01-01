@@ -10,7 +10,7 @@ export function PlaceholderPage({ item }) {
         title={item.label}
         description={item.description}
         badge={
-          <Badge variant="primary" dot>
+          <Badge variant="success" dot>
             {item.moduleLabel}
           </Badge>
         }
@@ -19,9 +19,9 @@ export function PlaceholderPage({ item }) {
       <Card>
         <CardContent>
           <EmptyState
-            icon={<Icon className="h-5 w-5 text-blue-400" />}
+            icon={<Icon className="h-5 w-5 text-accent-600" strokeWidth={1.8} />}
             title={`${item.label} is not yet implemented`}
-            description="This route placeholder is wired into the SourceGuard AI foundation shell. Functionality and live backend integration will be added in an upcoming frontend module."
+            description="This route placeholder is wired into the SourceGuard AI editorial shell. Functionality and live backend integration will be added in an upcoming frontend module."
           />
         </CardContent>
       </Card>

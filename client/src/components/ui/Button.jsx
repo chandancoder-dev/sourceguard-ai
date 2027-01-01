@@ -2,15 +2,15 @@ import { Loader2 } from 'lucide-react'
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 border border-blue-500/40 shadow-sm shadow-blue-950/50',
+    'bg-accent-600 text-white hover:bg-accent-700 active:bg-accent-800 border border-accent-700/20 shadow-[0_1px_2px_rgba(19,60,77,0.18)]',
   secondary:
-    'bg-navy-800 text-slate-100 hover:bg-navy-750 active:bg-navy-700 border border-slate-700/70',
+    'bg-white text-ink-900 hover:bg-ivory-100 active:bg-ivory-200 border border-linen-border shadow-[0_1px_2px_rgba(28,25,23,0.04)]',
   outline:
-    'bg-transparent text-slate-200 hover:bg-navy-800 hover:text-white border border-slate-700',
+    'bg-transparent text-ink-700 hover:bg-ivory-100 hover:text-ink-950 border border-linen-strong',
   ghost:
-    'bg-transparent text-slate-300 hover:bg-navy-800/80 hover:text-white border border-transparent',
+    'bg-transparent text-ink-600 hover:bg-ivory-100 hover:text-ink-900 border border-transparent',
   danger:
-    'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-700 border border-rose-500/40 shadow-sm',
+    'bg-[#9A3338] text-white hover:bg-[#82292D] active:bg-[#6E2225] border border-[#82292D]/20 shadow-[0_1px_2px_rgba(110,34,37,0.16)]',
 }
 
 const SIZE_CLASSES = {
