@@ -1,9 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
+import { ArchiveSourceRecordPage } from './pages/ArchiveSourceRecordPage'
 import { ArchivePage } from './pages/ArchivePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { SourceExplorerPage } from './pages/SourceExplorerPage'
 
 function App() {
   return (
@@ -11,6 +13,10 @@ function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/archive/source/:sourceId"
+            element={<ArchiveSourceRecordPage />}
+          />
           {NAV_ITEMS.map((item) => (
             <Route
               key={item.key}
@@ -20,6 +26,8 @@ function App() {
                   <DashboardPage />
                 ) : item.key === 'archive' ? (
                   <ArchivePage />
+                ) : item.key === 'sources' ? (
+                  <SourceExplorerPage />
                 ) : (
                   <PlaceholderPage item={item} />
                 )
