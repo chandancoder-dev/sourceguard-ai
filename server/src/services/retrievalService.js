@@ -274,6 +274,7 @@ export const queryArchive = async ({
     /ferry|six|06:00|6\s*am|timetable|schedule|depart/.test(qLower);
   const asksAboutRibbons = /ribbon|blue ribbon/.test(qLower);
   const asksWhy = /\bwhy\b|reason|explain|meaning|purpose/.test(qLower);
+  const asksAboutInterview = /lina|interview/.test(qLower);
 
   const timetableSource = allowedSources.find(
     (s) => s.slug === "ferry-timetable",
@@ -322,7 +323,7 @@ export const queryArchive = async ({
       }
     }
 
-    if (interviewSource && asksWhy) {
+    if (interviewSource && (asksWhy || asksAboutInterview)) {
       const fact =
         "Authorized access to Lina's interview (Interview A) reports [SYNTHETIC SAMPLE TEXT FOR DEMONSTRATION]: the blue ribbons identified neighbors volunteering to help older passengers board safely during the low-light winter crossing.";
       addFact(interviewSource, fact);
