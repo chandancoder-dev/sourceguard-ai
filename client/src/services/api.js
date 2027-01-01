@@ -121,6 +121,8 @@ export const api = {
     }),
   getCacheStats: () => request('/api/cache/stats'),
   getAuditLogs: (limit = 8) => request(`/api/audit?limit=${encodeURIComponent(limit)}`),
+  getAuditLogById: (id) =>
+    request(`/api/audit/${encodeURIComponent(id)}`),
   queryRetrieval: (payload) =>
     request('/api/retrieval/query', {
       method: 'POST',
