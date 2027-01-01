@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { AuditLog, ChatMessage, ChatSession } from "../models/index.js";
 import { AppError } from "../utils/errors.js";
 import { generateGroundedAnswer } from "./answerGenerator.js";
+import { createOpenAIProvider } from "./providerAdapter.js";
 import {
   evaluateSourceAccess,
   normalizeAudience,
@@ -21,6 +22,13 @@ const DEFAULT_ROLE_BY_AUDIENCE = {
 
 const SUPPRESSED_TEXT =
   "[Message suppressed: one or more contributing sources are no longer permitted for this audience.]";
+
+const getConfiguredProvider = () => {
+  if (!process.env.OPENAI_API_KEY?.trim() || !process.env.OPENAI_MODEL?.trim()) {
+    return null;
+  }
+  return createOpenAIProvider();
+};
 
 const detectIntent = (question, audience) => {
   const q = question.toLowerCase();
@@ -158,7 +166,7 @@ export const sendMessage = async ({
   requesterAudience,
   requesterRole,
   requesterSubjectId,
-  providerAdapter = null,
+  providerAdapter = getConfiguredProvider(),
 }) => {
   if (typeof question !== "string" || !question.trim()) {
     throw new AppError(
