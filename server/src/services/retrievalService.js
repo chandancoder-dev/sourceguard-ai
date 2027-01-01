@@ -1,6 +1,13 @@
 import mongoose from "mongoose";
-import { DerivedContent, Source } from "../models/index.js";
+import { AuditLog, DerivedContent, Source } from "../models/index.js";
 import { AppError } from "../utils/errors.js";
+import {
+  findCacheEntry,
+  generateCacheKey,
+  normalizeQueryText,
+  saveCacheEntry,
+  validateCacheEntry,
+} from "./cacheService.js";
 import {
   AUDIENCES,
   PURPOSES,
@@ -148,10 +155,63 @@ export const queryArchive = async ({
   role,
   purpose,
   actor,
+  useCache = true,
 }) => {
   const cleanQuery = assertNonEmptyQuery(query);
   const normalizedAudience = normalizeAudience(audience);
   const normalizedPurpose = normalizePurpose(purpose, normalizedAudience);
+  const normalizedRole =
+    typeof role === "string" && role.trim()
+      ? role.trim().toLowerCase()
+      : normalizedAudience === AUDIENCES.STAFF_RESEARCHER
+        ? "staff_researcher"
+        : normalizedAudience === AUDIENCES.PUBLIC_EXHIBIT_EDITOR
+          ? "exhibit_editor"
+          : "visitor";
+
+  const cacheKey = generateCacheKey({
+    query: cleanQuery,
+    audience: normalizedAudience,
+    requestingRole: normalizedRole,
+    purpose: normalizedPurpose,
+    sourceIds: [],
+  });
+
+  if (useCache) {
+    const existingEntry = await findCacheEntry({ cacheKey });
+    if (existingEntry) {
+      const validation = await validateCacheEntry({
+        entry: existingEntry,
+        audience: normalizedAudience,
+        requestingRole: normalizedRole,
+        purpose: normalizedPurpose,
+        actor: actor || normalizedRole,
+      });
+
+      if (validation.valid) {
+        return {
+          allowed: true,
+          cacheHit: true,
+          cacheId: existingEntry._id.toString(),
+          query: cleanQuery,
+          audience: normalizedAudience,
+          role: normalizedRole,
+          purpose: normalizedPurpose,
+          answer: existingEntry.response,
+          facts: existingEntry.facts || [],
+          references: existingEntry.sourceReferences || [],
+          allowedSourceIds: (existingEntry.sourceIds || []).map((id) =>
+            id.toString(),
+          ),
+          restrictedSourceIds: [],
+          restrictedDocuments: [],
+          consentVersions: validation.consentVersions,
+          explanation:
+            "Returned authorized response from validated MongoDB cache.",
+        };
+      }
+    }
+  }
 
   const [allSources, allDerived] = await Promise.all([
     Source.find().sort({ isIndependentPublicSource: 1, createdAt: 1 }).lean(),
@@ -302,15 +362,69 @@ export const queryArchive = async ({
       ? `Answer built strictly from permitted sources. Restricted source(s) excluded for ${normalizedAudience}: ${restrictedTitles.join(", ")}.`
       : `All referenced sources are permitted for ${normalizedAudience}.`;
 
+  const answer = answerParts.join(" ");
+  const references = Array.from(referencesMap.values());
+  const usedSourceIds = references.map((r) => r.sourceId);
+  const usedLineage = references.map((r) => ({
+    sourceId: r.sourceId,
+    sourceSlug: r.slug,
+    sourceTitle: r.title,
+    path: [r.slug],
+    depth: 0,
+  }));
+  const usedConsentSnapshot = {};
+  for (const sid of usedSourceIds) {
+    usedConsentSnapshot[sid] = consentVersions[sid] ?? null;
+  }
+
+  let cacheId = null;
+  if (useCache && allowedSources.length > 0 && usedSourceIds.length > 0) {
+    const savedEntry = await saveCacheEntry({
+      cacheKey,
+      query: cleanQuery,
+      normalizedQuery: normalizeQueryText(cleanQuery),
+      response: answer,
+      audience: normalizedAudience,
+      requestingRole: normalizedRole,
+      purpose: normalizedPurpose,
+      sourceIds: usedSourceIds,
+      sourceLineage: usedLineage,
+      consentSnapshot: usedConsentSnapshot,
+      sourceReferences: references,
+      facts,
+      actor: actor || normalizedRole,
+    });
+    cacheId = savedEntry._id.toString();
+  }
+
+  await AuditLog.create({
+    eventType: allowedSources.length > 0 ? "RETRIEVAL_ALLOWED" : "RETRIEVAL_DENIED",
+    actor: actor || normalizedRole,
+    sourceIds: usedSourceIds,
+    audience: normalizedAudience,
+    purpose: normalizedPurpose,
+    cacheId,
+    accessDecision: allowedSources.length > 0 ? "ALLOWED" : "DENIED",
+    decisionReason: explanation,
+    action: `Executed ${normalizedAudience} query (${normalizedPurpose})`,
+    timestamp: new Date(),
+    metadata: {
+      restrictedSourceCount: restrictedSourceIds.length,
+      consentVersions: usedConsentSnapshot,
+    },
+  });
+
   return {
     allowed: allowedSources.length > 0,
+    cacheHit: false,
+    cacheId,
     query: cleanQuery,
     audience: normalizedAudience,
-    role: sourceEvaluations[0]?.role || null,
+    role: sourceEvaluations[0]?.role || normalizedRole,
     purpose: normalizedPurpose,
-    answer: answerParts.join(" "),
+    answer,
     facts,
-    references: Array.from(referencesMap.values()),
+    references,
     allowedSourceIds,
     restrictedSourceIds,
     restrictedDocuments,

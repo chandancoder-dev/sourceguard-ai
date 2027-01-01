@@ -19,6 +19,13 @@ const auditLogSchema = new mongoose.Schema(
           "STAFF_RESEARCH_RETAINED",
           "PUBLIC_TRANSLATION_WITHDRAWN",
           "CONSENT_ACCESS_CHECKED",
+          "CACHE_CREATED",
+          "CACHE_HIT",
+          "CACHE_REJECTED",
+          "CACHE_INVALIDATED",
+          "CACHE_EXPIRED",
+          "RETRIEVAL_ALLOWED",
+          "RETRIEVAL_DENIED",
         ],
         message: "Invalid eventType: {VALUE}",
       },
@@ -33,6 +40,15 @@ const auditLogSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Source",
       default: null,
+    },
+    sourceIds: {
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Source",
+        },
+      ],
+      default: [],
     },
     audience: {
       type: String,
@@ -50,6 +66,30 @@ const auditLogSchema = new mongoose.Schema(
         message: "Invalid audience: {VALUE}",
       },
       default: "system",
+    },
+    purpose: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    cacheId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "CachedResponse",
+      default: null,
+    },
+    accessDecision: {
+      type: String,
+      enum: {
+        values: ["ALLOWED", "DENIED", "INVALIDATED", "EXPIRED", "CREATED", null],
+        message: "Invalid accessDecision: {VALUE}",
+      },
+      default: null,
+    },
+    decisionReason: {
+      type: String,
+      trim: true,
+      maxlength: [500, "decisionReason must be at most 500 characters"],
+      default: null,
     },
     action: {
       type: String,
@@ -78,6 +118,8 @@ const auditLogSchema = new mongoose.Schema(
 );
 
 auditLogSchema.index({ sourceId: 1, timestamp: -1 });
+auditLogSchema.index({ sourceIds: 1, timestamp: -1 });
+auditLogSchema.index({ cacheId: 1, timestamp: -1 });
 auditLogSchema.index({ eventType: 1, timestamp: -1 });
 auditLogSchema.index({ eventKey: 1 }, { unique: true, sparse: true });
 
