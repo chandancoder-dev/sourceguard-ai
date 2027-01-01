@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
+import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
 function App() {
@@ -13,7 +14,13 @@ function App() {
             <Route
               key={item.key}
               path={item.path}
-              element={<PlaceholderPage item={item} />}
+              element={
+                item.key === 'dashboard' ? (
+                  <DashboardPage />
+                ) : (
+                  <PlaceholderPage item={item} />
+                )
+              }
             />
           ))}
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
