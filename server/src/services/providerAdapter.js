@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 
 const REQUEST_TIMEOUT_MS = 30_000;
+const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
 
 const instructions = [
   "You are a concise, evidence-grounded museum archive assistant.",
@@ -10,19 +11,19 @@ const instructions = [
   "Do not invent citations, source identifiers, or provenance; the backend attaches citations separately.",
 ].join(" ");
 
-const getSafeProviderErrorMessage = (error) => {
+const getSafeProviderErrorMessage = (providerName, error) => {
   const status = error?.status ?? error?.statusCode;
   const errorCode = String(error?.code || "").toLowerCase();
   const errorName = String(error?.name || "").toLowerCase();
 
   if (status === 401) {
-    return "OpenAI rejected the configured API key.";
+    return `${providerName} rejected the configured API key.`;
   }
   if (status === 404 || errorCode === "model_not_found") {
-    return "The configured OpenAI model is unavailable.";
+    return `The configured ${providerName} model is unavailable.`;
   }
   if (status === 429) {
-    return "OpenAI rate limit or quota was reached.";
+    return `${providerName} rate limit or quota was reached.`;
   }
   if (
     status === 408 ||
@@ -30,10 +31,10 @@ const getSafeProviderErrorMessage = (error) => {
       `${errorName} ${errorCode}`,
     )
   ) {
-    return "The OpenAI request timed out.";
+    return `The ${providerName} request timed out.`;
   }
 
-  return `OpenAI request failed${Number.isInteger(status) ? ` (HTTP ${status})` : ""}.`;
+  return `${providerName} request failed${Number.isInteger(status) ? ` (HTTP ${status})` : ""}.`;
 };
 
 export const createOpenAIProvider = ({
@@ -72,7 +73,7 @@ export const createOpenAIProvider = ({
         store: false,
       });
     } catch (error) {
-      throw new Error(getSafeProviderErrorMessage(error));
+      throw new Error(getSafeProviderErrorMessage("OpenAI", error));
     }
 
     const text = response?.output_text?.trim();
@@ -83,3 +84,78 @@ export const createOpenAIProvider = ({
     return { text };
   },
 });
+
+export const createGroqProvider = ({
+  apiKey = process.env.GROQ_API_KEY,
+  model = process.env.GROQ_MODEL,
+  client,
+} = {}) => ({
+  name: "groq",
+  async generate({ question, intent, audience, authorizedEvidence }) {
+    if (typeof apiKey !== "string" || !apiKey.trim()) {
+      throw new Error("GROQ_API_KEY is not configured.");
+    }
+    if (typeof model !== "string" || !model.trim()) {
+      throw new Error("GROQ_MODEL is not configured.");
+    }
+
+    let response;
+    try {
+      const groq =
+        client ||
+        new OpenAI({
+          apiKey: apiKey.trim(),
+          baseURL: GROQ_BASE_URL,
+          maxRetries: 0,
+          timeout: REQUEST_TIMEOUT_MS,
+        });
+
+      response = await groq.chat.completions.create({
+        model: model.trim(),
+        messages: [
+          { role: "system", content: instructions },
+          {
+            role: "user",
+            content: JSON.stringify({
+              question,
+              intent,
+              audience,
+              authorizedEvidence,
+            }),
+          },
+        ],
+      });
+    } catch (error) {
+      throw new Error(getSafeProviderErrorMessage("Groq", error));
+    }
+
+    const content = response?.choices?.[0]?.message?.content;
+    const text = typeof content === "string" ? content.trim() : "";
+    if (!text) {
+      throw new Error("Groq returned no text output.");
+    }
+
+    return { text };
+  },
+});
+
+export const createConfiguredProvider = () => {
+  const providerName = (process.env.AI_PROVIDER || "openai").trim().toLowerCase();
+
+  if (providerName === "disabled" || providerName === "none") {
+    return null;
+  }
+  if (providerName === "groq") {
+    return createGroqProvider();
+  }
+  if (providerName === "openai") {
+    return createOpenAIProvider();
+  }
+
+  return {
+    name: "unsupported-provider",
+    async generate() {
+      throw new Error("AI_PROVIDER must be set to 'openai' or 'groq'.");
+    },
+  };
+};

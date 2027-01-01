@@ -15,6 +15,7 @@ import {
 } from "../src/models/index.js";
 import { sendMessage } from "../src/services/chatbotService.js";
 import { withdrawPublicConsent } from "../src/services/consentService.js";
+import { createGroqProvider } from "../src/services/providerAdapter.js";
 
 let server;
 let baseUrl;
@@ -327,22 +328,38 @@ describe("SourceGuard AI — Phase 5 AI Chatbot & Conversational QA API", () => 
   });
 
   it("preserves backend citations and policy decisions with a successful provider", async () => {
+    let submittedEvidence;
     const result = await sendMessage({
       sessionId: visitorSessionId,
       question:
         "Was there a ferry at six, and why did people carry blue ribbons?",
       requesterAudience: "VISITOR",
-      providerAdapter: {
-        name: "mock-openai",
-        async generate() {
-          return {
-            text: "The public timetable supports a 06:00 departure, and an independent newspaper reports blue ribbons.",
-          };
+      providerAdapter: createGroqProvider({
+        apiKey: "test-groq-key",
+        model: "openai/gpt-oss-120b",
+        client: {
+          chat: {
+            completions: {
+              async create({ messages }) {
+                submittedEvidence = JSON.parse(messages[1].content).authorizedEvidence;
+                return {
+                  choices: [
+                    {
+                      message: {
+                        content:
+                          "The public timetable supports a 06:00 departure, and an independent newspaper reports blue ribbons.",
+                      },
+                    },
+                  ],
+                };
+              },
+            },
+          },
         },
-      },
+      }),
     });
 
-    assert.equal(result.provider, "mock-openai");
+    assert.equal(result.provider, "groq");
     assert.equal(result.accessDecision, "PARTIAL");
     assert.ok(result.allowedSourceIds.includes(ferryTimetableId));
     assert.ok(result.allowedSourceIds.includes(newspaperClippingId));
@@ -356,6 +373,11 @@ describe("SourceGuard AI — Phase 5 AI Chatbot & Conversational QA API", () => 
       !result.sourceReferences.some(
         (reference) => reference.slug === "interview-a",
       ),
+    );
+    assert.ok(!submittedEvidence.allowedSourceIds.includes(interviewAId));
+    assert.deepEqual(
+      submittedEvidence.allowedSourceIds.slice().sort(),
+      result.allowedSourceIds.slice().sort(),
     );
   });
 
