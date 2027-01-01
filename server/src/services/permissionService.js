@@ -381,17 +381,65 @@ export const evaluateDerivedDocumentAccess = async ({
 
   const rootSourceIds = Array.from(rootSourceIdSet);
 
+  // Fail closed when provenance is missing.
+  if (rootSourceIds.length === 0) {
+    return {
+      allowed: false,
+      audience: normalizedAudience,
+      role: resolvedRole,
+      purpose: normalizedPurpose,
+      documentId: derivedDoc._id.toString(),
+      documentSlug: derivedDoc.slug,
+      documentTitle: derivedDoc.title,
+      documentType: derivedDoc.documentType,
+      allowedSourceIds: [],
+      restrictedSourceIds: [],
+      consentVersions: {},
+      reason:
+        "Access denied: document has missing or invalid source provenance (fail-closed).",
+      sourceEvaluations: [],
+      content: null,
+    };
+  }
+
   const evaluations = await Promise.all(
-    rootSourceIds.map((sourceId) =>
-      evaluateSourceAccess({
-        sourceId,
-        audience: normalizedAudience,
-        role: resolvedRole,
-        purpose: normalizedPurpose,
-        actor: actor || resolvedRole,
-        recordAudit,
-      }),
-    ),
+    rootSourceIds.map(async (sourceId) => {
+      try {
+        return await evaluateSourceAccess({
+          sourceId,
+          audience: normalizedAudience,
+          role: resolvedRole,
+          purpose: normalizedPurpose,
+          actor: actor || resolvedRole,
+          recordAudit,
+        });
+      } catch (error) {
+        if (error instanceof AppError && error.code === "SOURCE_NOT_FOUND") {
+          return {
+            allowed: false,
+            audience: normalizedAudience,
+            role: resolvedRole,
+            purpose: normalizedPurpose,
+            sourceId,
+            sourceSlug: null,
+            sourceTitle: "Missing provenance source",
+            owner: null,
+            consentRequired: true,
+            isIndependentPublicSource: false,
+            reason:
+              "Provenance source record is missing from the archive (fail-closed).",
+            permissions: {
+              publicUse: false,
+              staffResearchUse: false,
+              publicTranslation: false,
+            },
+            consentVersion: null,
+            consentStatus: "missing",
+          };
+        }
+        throw error;
+      }
+    }),
   );
 
   const allowedSourceIds = [];

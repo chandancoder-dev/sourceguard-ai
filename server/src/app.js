@@ -4,6 +4,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import archiveRoutes from "./routes/archiveRoutes.js";
 import consentRoutes from "./routes/consentRoutes.js";
+import retrievalRoutes from "./routes/retrievalRoutes.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -31,6 +32,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api", archiveRoutes);
 app.use("/api", consentRoutes);
+app.use("/api", retrievalRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
