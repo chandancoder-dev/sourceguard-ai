@@ -59,6 +59,7 @@ export const api = {
   getHealth: () => request('/api/health'),
   getArchiveStats: () => request('/api/archive/stats'),
   getSources: () => request('/api/sources'),
+  getSourceById: (id) => request(`/api/sources/${encodeURIComponent(id)}`),
   getSourceLineage: (id) => request(`/api/sources/${encodeURIComponent(id)}/lineage`),
   getConsents: () => request('/api/consent'),
   getCacheStats: () => request('/api/cache/stats'),
