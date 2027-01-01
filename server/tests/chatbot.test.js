@@ -326,6 +326,39 @@ describe("SourceGuard AI — Phase 5 AI Chatbot & Conversational QA API", () => 
     assert.match(result.answer, /06:00/);
   });
 
+  it("preserves backend citations and policy decisions with a successful provider", async () => {
+    const result = await sendMessage({
+      sessionId: visitorSessionId,
+      question:
+        "Was there a ferry at six, and why did people carry blue ribbons?",
+      requesterAudience: "VISITOR",
+      providerAdapter: {
+        name: "mock-openai",
+        async generate() {
+          return {
+            text: "The public timetable supports a 06:00 departure, and an independent newspaper reports blue ribbons.",
+          };
+        },
+      },
+    });
+
+    assert.equal(result.provider, "mock-openai");
+    assert.equal(result.accessDecision, "PARTIAL");
+    assert.ok(result.allowedSourceIds.includes(ferryTimetableId));
+    assert.ok(result.allowedSourceIds.includes(newspaperClippingId));
+    assert.ok(!result.allowedSourceIds.includes(interviewAId));
+    assert.ok(result.restrictedSourceIds.includes(interviewAId));
+    assert.deepEqual(
+      result.sourceReferences.map((reference) => reference.sourceId).sort(),
+      result.allowedSourceIds.slice().sort(),
+    );
+    assert.ok(
+      !result.sourceReferences.some(
+        (reference) => reference.slug === "interview-a",
+      ),
+    );
+  });
+
   it("15. Scenario E: stale restricted assistant message is suppressed when loading visitor history", async () => {
     const res = await fetch(
       `${baseUrl}/api/chat/sessions/${visitorSessionId}/messages`,

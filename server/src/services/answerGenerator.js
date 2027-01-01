@@ -48,6 +48,23 @@ export const generateGroundedAnswer = async ({
     };
   }
 
+  const allowedSourceIds = [
+    ...new Set((evidencePackage.allowedSourceIds || []).map(String)),
+  ];
+  const allowedSourceIdSet = new Set(allowedSourceIds);
+  const authorizedEvidencePackage = {
+    ...evidencePackage,
+    facts: (evidencePackage.facts || []).filter(
+      (fact) => fact?.sourceId && allowedSourceIdSet.has(String(fact.sourceId)),
+    ),
+    references: (evidencePackage.references || []).filter(
+      (reference) =>
+        reference?.sourceId &&
+        allowedSourceIdSet.has(String(reference.sourceId)),
+    ),
+    allowedSourceIds,
+  };
+
   try {
     // Pass strictly pre-authorized evidence only.
     const providerResult = await providerAdapter.generate({
@@ -55,9 +72,9 @@ export const generateGroundedAnswer = async ({
       intent,
       audience,
       authorizedEvidence: {
-        facts: evidencePackage.facts || [],
-        references: evidencePackage.references || [],
-        allowedSourceIds: evidencePackage.allowedSourceIds || [],
+        facts: authorizedEvidencePackage.facts,
+        references: authorizedEvidencePackage.references,
+        allowedSourceIds: authorizedEvidencePackage.allowedSourceIds,
       },
     });
 
@@ -66,7 +83,10 @@ export const generateGroundedAnswer = async ({
         ? providerResult
         : providerResult?.text || providerResult?.answer || "";
 
-    const check = validateGeneratedAnswer(candidateText, evidencePackage);
+    const check = validateGeneratedAnswer(
+      candidateText,
+      authorizedEvidencePackage,
+    );
     if (!check.valid) {
       return {
         answer: fallbackAnswer,
