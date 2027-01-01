@@ -34,11 +34,16 @@ const consentSchema = new mongoose.Schema(
       min: [1, "consentVersion must be at least 1"],
       default: 1,
     },
+    previousVersion: {
+      type: Number,
+      min: [1, "previousVersion must be at least 1"],
+      default: null,
+    },
     status: {
       type: String,
       required: true,
       enum: {
-        values: ["active", "withdrawn"],
+        values: ["active", "partially_withdrawn", "withdrawn"],
         message: "Invalid consent status: {VALUE}",
       },
       default: "active",
@@ -46,6 +51,17 @@ const consentSchema = new mongoose.Schema(
     withdrawnAt: {
       type: Date,
       default: null,
+    },
+    reason: {
+      type: String,
+      trim: true,
+      maxlength: [500, "reason must be at most 500 characters"],
+      default: null,
+    },
+    changedBy: {
+      type: String,
+      trim: true,
+      default: "system",
     },
   },
   {
@@ -55,6 +71,7 @@ const consentSchema = new mongoose.Schema(
 );
 
 consentSchema.index({ subjectId: 1, sourceId: 1, consentVersion: 1 }, { unique: true });
+consentSchema.index({ sourceId: 1, consentVersion: -1 });
 consentSchema.index({ sourceId: 1, status: 1 });
 
 const Consent = mongoose.models.Consent || mongoose.model("Consent", consentSchema);
