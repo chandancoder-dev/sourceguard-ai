@@ -25,7 +25,7 @@ export function Tooltip({ content, children, position = 'top' }) {
         <span
           role="tooltip"
           className={[
-            'absolute z-50 px-2.5 py-1 text-[11px] font-medium text-slate-100 bg-navy-800 border border-slate-700/80 rounded-lg shadow-lg whitespace-nowrap pointer-events-none',
+            'absolute z-50 px-2.5 py-1 text-[11px] font-medium text-white bg-ink-900 rounded-md shadow-md whitespace-nowrap pointer-events-none',
             POSITION_CLASSES[position] || POSITION_CLASSES.top,
           ].join(' ')}
         >

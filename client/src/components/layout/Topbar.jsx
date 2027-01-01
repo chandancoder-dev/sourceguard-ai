@@ -37,25 +37,25 @@ export function Topbar({ onOpenMenu }) {
 
   return (
     <>
-      <header className="sticky top-0 z-20 h-16 bg-navy-950/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        {/* Left: menu button + title/breadcrumb */}
+      <header className="sticky top-0 z-20 h-16 bg-ivory-50/90 backdrop-blur-md border-b border-linen-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Left: menu button + breadcrumb/title */}
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label="Open navigation menu"
-            className="lg:hidden p-2 -ml-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 cursor-pointer"
+            className="lg:hidden p-2 -ml-2 rounded-lg text-ink-600 hover:text-ink-950 hover:bg-ivory-200/70 cursor-pointer"
           >
             <Menu className="h-5 w-5" />
           </button>
 
           <div className="min-w-0">
-            <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500">
+            <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-ink-400">
               <span>{currentItem.breadcrumb[0]}</span>
               <ChevronRight className="h-3 w-3" />
-              <span className="text-slate-300">{currentItem.breadcrumb[1]}</span>
+              <span className="text-ink-600">{currentItem.breadcrumb[1]}</span>
             </div>
-            <div className="text-sm sm:text-base font-semibold text-slate-100 truncate">
+            <div className="font-serif text-base sm:text-lg font-medium text-ink-950 truncate leading-tight">
               {currentItem.label}
             </div>
           </div>
@@ -66,11 +66,11 @@ export function Topbar({ onOpenMenu }) {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-navy-900 border border-slate-800 text-xs text-slate-400 hover:text-slate-200 hover:border-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 h-9 px-3 rounded-lg bg-white border border-linen-border text-xs text-ink-500 hover:text-ink-800 hover:border-linen-strong shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition-colors cursor-pointer"
           >
             <Search className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Quick search...</span>
-            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] text-slate-500 bg-navy-950 border border-slate-800 rounded">
+            <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] text-ink-400 bg-ivory-100 border border-linen-border rounded">
               Ctrl K
             </kbd>
           </button>
@@ -81,20 +81,20 @@ export function Topbar({ onOpenMenu }) {
                 <button
                   type="button"
                   aria-label="Notifications"
-                  className="relative h-9 w-9 rounded-lg bg-navy-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer"
+                  className="relative h-9 w-9 rounded-lg bg-white border border-linen-border flex items-center justify-center text-ink-500 hover:text-ink-900 hover:border-linen-strong shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition-colors cursor-pointer"
                 >
                   <Bell className="h-4 w-4" />
                 </button>
               }
               header={
-                <div className="text-xs font-semibold text-slate-200">
+                <div className="text-xs font-semibold text-ink-900">
                   Notifications
                 </div>
               }
               items={[
                 {
                   label: 'No unread notifications',
-                  icon: <ShieldCheck className="h-3.5 w-3.5 text-slate-500" />,
+                  icon: <ShieldCheck className="h-3.5 w-3.5 text-sage-700" />,
                   disabled: true,
                 },
               ]}
@@ -106,23 +106,23 @@ export function Topbar({ onOpenMenu }) {
               <button
                 type="button"
                 aria-label="User menu"
-                className="flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-lg bg-navy-900 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer"
+                className="flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-lg bg-white border border-linen-border hover:border-linen-strong shadow-[0_1px_2px_rgba(28,25,23,0.03)] transition-colors cursor-pointer"
               >
-                <span className="h-6 w-6 rounded-md bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <span className="h-6 w-6 rounded-md bg-accent-50 border border-accent-200 flex items-center justify-center text-accent-700">
                   <User className="h-3.5 w-3.5" />
                 </span>
-                <span className="hidden sm:inline text-xs font-medium text-slate-200">
+                <span className="hidden sm:inline text-xs font-medium text-ink-800">
                   Workspace
                 </span>
               </button>
             }
             header={
               <div>
-                <div className="text-xs font-semibold text-slate-100">
+                <div className="text-xs font-semibold text-ink-900">
                   SourceGuard Workspace
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Foundation shell
+                <div className="text-[11px] text-ink-500">
+                  Editorial design shell
                 </div>
               </div>
             }
@@ -162,7 +162,7 @@ export function Topbar({ onOpenMenu }) {
         />
         <div className="mt-3 space-y-1 max-h-64 overflow-y-auto">
           {filteredNav.length === 0 ? (
-            <p className="text-xs text-slate-500 text-center py-6">
+            <p className="text-xs text-ink-500 text-center py-6">
               No matching sections found.
             </p>
           ) : (
@@ -177,12 +177,12 @@ export function Topbar({ onOpenMenu }) {
                     setSearchOpen(false)
                     setSearchQuery('')
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm text-slate-300 hover:bg-navy-800 hover:text-white transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm text-ink-700 hover:bg-ivory-100 hover:text-ink-950 transition-colors cursor-pointer"
                 >
-                  <Icon className="h-4 w-4 text-slate-400 shrink-0" />
+                  <Icon className="h-4 w-4 text-ink-500 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-medium truncate">{item.label}</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-ink-400 truncate">
                       {item.path}
                     </div>
                   </div>

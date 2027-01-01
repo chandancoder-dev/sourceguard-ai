@@ -1,19 +1,19 @@
 const BADGE_VARIANTS = {
-  default: 'bg-slate-800/90 text-slate-300 border-slate-700/70',
-  primary: 'bg-blue-500/10 text-blue-300 border-blue-500/30',
-  success: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30',
-  warning: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
-  danger: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
-  neutral: 'bg-navy-800 text-slate-400 border-slate-700/50',
+  default: 'bg-ivory-100 text-ink-700 border-linen-border',
+  primary: 'bg-accent-50 text-accent-700 border-accent-200',
+  success: 'bg-sage-50 text-sage-700 border-sage-200',
+  warning: 'bg-[#FBF4E8] text-[#8A5A19] border-[#EBD7B7]',
+  danger: 'bg-[#FBEFEF] text-[#9A3338] border-[#E8CACA]',
+  neutral: 'bg-ivory-50 text-ink-500 border-linen-border',
 }
 
 const DOT_COLORS = {
-  default: 'bg-slate-400',
-  primary: 'bg-blue-400',
-  success: 'bg-emerald-400',
-  warning: 'bg-amber-400',
-  danger: 'bg-rose-400',
-  neutral: 'bg-slate-500',
+  default: 'bg-ink-500',
+  primary: 'bg-accent-600',
+  success: 'bg-sage-700',
+  warning: 'bg-[#B47A2A]',
+  danger: 'bg-[#B14348]',
+  neutral: 'bg-ink-400',
 }
 
 export function Badge({

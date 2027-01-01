@@ -40,8 +40,8 @@ export function ConfirmDialog({
           className={[
             'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 border',
             isDanger
-              ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-              : 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+              ? 'bg-[#FBEFEF] text-[#9A3338] border-[#E8CACA]'
+              : 'bg-accent-50 text-accent-600 border-accent-200',
           ].join(' ')}
         >
           {isDanger ? (
@@ -51,9 +51,9 @@ export function ConfirmDialog({
           )}
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
+          <h3 className="font-serif text-base font-medium text-ink-950">{title}</h3>
           {description && (
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+            <p className="text-xs text-ink-600 mt-1.5 leading-relaxed">
               {description}
             </p>
           )}
