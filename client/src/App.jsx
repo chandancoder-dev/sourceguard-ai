@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
+import { ArchivePage } from './pages/ArchivePage'
 import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
@@ -17,6 +18,8 @@ function App() {
               element={
                 item.key === 'dashboard' ? (
                   <DashboardPage />
+                ) : item.key === 'archive' ? (
+                  <ArchivePage />
                 ) : (
                   <PlaceholderPage item={item} />
                 )
