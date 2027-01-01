@@ -62,6 +62,20 @@ export const api = {
   getSourceById: (id) => request(`/api/sources/${encodeURIComponent(id)}`),
   getSourceLineage: (id) => request(`/api/sources/${encodeURIComponent(id)}/lineage`),
   getConsents: () => request('/api/consent'),
+  getConsentBySourceId: (sourceId) =>
+    request(`/api/consent/${encodeURIComponent(sourceId)}`),
+  getConsentHistory: (sourceId) =>
+    request(`/api/consent/${encodeURIComponent(sourceId)}/history`),
+  withdrawPublicConsent: (sourceId, payload) =>
+    request(`/api/consent/${encodeURIComponent(sourceId)}/withdraw-public`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  evaluateSourceAccess: (sourceId, payload) =>
+    request(`/api/consent/${encodeURIComponent(sourceId)}/evaluate`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   getCacheStats: () => request('/api/cache/stats'),
   getAuditLogs: (limit = 8) => request(`/api/audit?limit=${encodeURIComponent(limit)}`),
   queryRetrieval: (payload) =>
