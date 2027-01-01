@@ -1,0 +1,21 @@
+# Environment variables / API keys (never commit!)
+.env
+.env.*
+!.env.example
+*.env.local
+
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & build artifacts
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
