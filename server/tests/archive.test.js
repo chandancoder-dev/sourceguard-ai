@@ -48,12 +48,13 @@ describe("SourceGuard AI — Phase 1 Backend & Museum Archive", () => {
     assert.equal(mongoose.connection.name, "sourceguard");
   });
 
-  it("2. saves Interview A and Ferry Timetable source records correctly", async () => {
+  it("2. saves Interview A, Ferry Timetable, and Independent Newspaper Clipping source records", async () => {
     const sources = await Source.find().lean();
-    assert.equal(sources.length, 2);
+    assert.equal(sources.length, 3);
 
     const interviewA = sources.find((s) => s.slug === "interview-a");
     const timetable = sources.find((s) => s.slug === "ferry-timetable");
+    const newspaper = sources.find((s) => s.slug === "newspaper-clipping");
 
     assert.ok(interviewA);
     assert.equal(interviewA.title, "Interview A");
@@ -68,6 +69,12 @@ describe("SourceGuard AI — Phase 1 Backend & Museum Archive", () => {
     assert.equal(timetable.title, "Ferry Timetable");
     assert.equal(timetable.sourceType, "public_record");
     assert.match(timetable.content, /06:00/);
+
+    assert.ok(newspaper);
+    assert.equal(newspaper.title, "Independent Newspaper Clipping");
+    assert.equal(newspaper.sourceType, "public_record");
+    assert.equal(newspaper.isIndependentPublicSource, true);
+    assert.match(newspaper.content, /blue ribbons/i);
   });
 
   it("3. preserves original source IDs on all four derived documents", async () => {
@@ -172,7 +179,7 @@ describe("SourceGuard AI — Phase 1 Backend & Museum Archive", () => {
         AuditLog.countDocuments({ eventKey: /^seed:/ }),
       ]);
 
-    assert.equal(sourceCount, 2);
+    assert.equal(sourceCount, 3);
     assert.equal(derivedCount, 4);
     assert.equal(consentCount, 1);
     assert.equal(seedAuditCount, 2);
@@ -194,7 +201,7 @@ describe("SourceGuard AI — Phase 1 Backend & Museum Archive", () => {
 
     assert.equal(res.status, 200);
     assert.equal(body.status, "ok");
-    assert.equal(body.count, 2);
+    assert.equal(body.count, 3);
 
     const interview = body.sources.find((s) => s.slug === "interview-a");
     const timetable = body.sources.find((s) => s.slug === "ferry-timetable");
@@ -249,11 +256,11 @@ describe("SourceGuard AI — Phase 1 Backend & Museum Archive", () => {
 
     assert.equal(res.status, 200);
     assert.equal(body.status, "ok");
-    assert.equal(body.stats.totalSources, 2);
+    assert.equal(body.stats.totalSources, 3);
     assert.equal(body.stats.originalSources, 1);
-    assert.equal(body.stats.independentPublicSources, 1);
+    assert.equal(body.stats.independentPublicSources, 2);
     assert.equal(body.stats.totalDerivedDocuments, 4);
-    assert.equal(body.stats.totalArchiveRecords, 6);
+    assert.equal(body.stats.totalArchiveRecords, 7);
     assert.equal(body.stats.activeConsents, 1);
     assert.equal(body.stats.derivedByType.transcript, 1);
     assert.equal(body.stats.derivedByType.tour_caption, 1);

@@ -93,6 +93,25 @@ export const seedMuseumArchive = async () => {
     status: "active",
   });
 
+  const newspaperClipping = await upsertSource({
+    slug: "newspaper-clipping",
+    title: "Independent Newspaper Clipping",
+    sourceType: "public_record",
+    owner: "Harbor Chronicle Archive",
+    description:
+      "Independent public newspaper clipping confirming that people carried blue ribbons at the ferry landing. It does not state why they carried them.",
+    content:
+      "Harbor Chronicle — Public Archive Clipping: Observers reported people carrying blue ribbons at the old ferry landing during the early morning departure. The report does not establish why passengers carried the ribbons.",
+    accessPermissions: {
+      publicAccess: true,
+      staffResearch: true,
+      translationAllowed: true,
+      consentRequired: false,
+    },
+    isIndependentPublicSource: true,
+    status: "active",
+  });
+
   const interviewTranscript = await upsertDerived({
     slug: "interview-transcript",
     title: "Interview Transcript",
@@ -228,10 +247,10 @@ export const seedMuseumArchive = async () => {
     actor: "system",
     sourceId: null,
     audience: "system",
-    action: "Initialized museum archive with 2 sources and 4 derived documents",
+    action: "Initialized museum archive with 3 sources and 4 derived documents",
     timestamp: new Date(),
     metadata: {
-      sourceSlugs: [interviewA.slug, ferryTimetable.slug],
+      sourceSlugs: [interviewA.slug, ferryTimetable.slug, newspaperClipping.slug],
       derivedSlugs: [
         interviewTranscript.slug,
         tourCaption.slug,
@@ -265,7 +284,7 @@ export const seedMuseumArchive = async () => {
   });
 
   return {
-    sources: [interviewA, ferryTimetable],
+    sources: [interviewA, ferryTimetable, newspaperClipping],
     derivedDocuments: [
       interviewTranscript,
       tourCaption,
