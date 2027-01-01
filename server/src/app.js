@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import mongoose from "mongoose";
+import archiveRoutes from "./routes/archiveRoutes.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -25,5 +27,10 @@ app.get("/api/health", (req, res) => {
     dbName: connected ? mongoose.connection.name : null,
   });
 });
+
+app.use("/api", archiveRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
