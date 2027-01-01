@@ -3,6 +3,7 @@ import { AppShell } from './components/layout/AppShell'
 import { NAV_ITEMS } from './config/navigation'
 import { ArchiveSourceRecordPage } from './pages/ArchiveSourceRecordPage'
 import { ArchivePage } from './pages/ArchivePage'
+import { AssistantPage } from './pages/AssistantPage'
 import { ConsentManagementPage } from './pages/ConsentManagementPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
@@ -31,6 +32,8 @@ function App() {
                   <SourceExplorerPage />
                 ) : item.key === 'consent' ? (
                   <ConsentManagementPage />
+                ) : item.key === 'assistant' ? (
+                  <AssistantPage />
                 ) : (
                   <PlaceholderPage item={item} />
                 )
