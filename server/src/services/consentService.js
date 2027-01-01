@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { AuditLog, Consent, Source } from "../models/index.js";
 import { AppError } from "../utils/errors.js";
+import { invalidateAffectedCacheEntries } from "./cacheService.js";
 
 const OBJECT_ID_REGEX = /^[0-9a-fA-F]{24}$/;
 
@@ -341,12 +342,29 @@ export const withdrawPublicConsent = async ({
 
       await AuditLog.insertMany(auditEntries, { session });
 
+      // Invalidate affected public & translation cache entries inside the same transaction.
+      // Staff research caches are preserved when staffResearchRetained is true.
+      const invalidationAudiences = staffResearchRetained
+        ? ["VISITOR", "PUBLIC_EXHIBIT_EDITOR"]
+        : ["VISITOR", "PUBLIC_EXHIBIT_EDITOR", "STAFF_RESEARCHER"];
+
+      const cacheInvalidation = await invalidateAffectedCacheEntries({
+        sourceIds: [source._id.toString()],
+        audiences: invalidationAudiences,
+        includeTranslationPurpose: true,
+        reason: `Public consent withdrawn for ${source.title} (v${previousVersion} -> v${newVersion}).`,
+        invalidatedBy: withdrawalActor,
+        session,
+      });
+
       outcome = {
         alreadyWithdrawn: false,
         versionChanged: true,
         previousVersion,
         consent: formatConsent(updatedConsent),
         auditEventsCreated: auditEntries.map((entry) => entry.eventType),
+        invalidatedCacheCount: cacheInvalidation.invalidatedCount,
+        invalidatedCacheIds: cacheInvalidation.invalidatedIds,
       };
     });
 

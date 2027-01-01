@@ -5,7 +5,7 @@ import "../src/config/env.js";
 import app from "../src/app.js";
 import { connectDB } from "../src/config/db.js";
 import { seedMuseumArchive } from "../src/data/seed.js";
-import { AuditLog, Consent, DerivedContent, Source } from "../src/models/index.js";
+import { AuditLog, CachedResponse, Consent, DerivedContent, Source } from "../src/models/index.js";
 import { withdrawPublicConsent } from "../src/services/consentService.js";
 import { evaluateDerivedDocumentAccess } from "../src/services/permissionService.js";
 
@@ -42,7 +42,21 @@ const resetToBaselineArchive = async () => {
     await interviewA.save();
   }
   await DerivedContent.deleteOne({ slug: "orphan-test-missing-provenance" });
-  await AuditLog.deleteMany({ eventType: "CONSENT_ACCESS_CHECKED" });
+  await CachedResponse.deleteMany({});
+  await AuditLog.deleteMany({
+    eventType: {
+      $in: [
+        "CONSENT_ACCESS_CHECKED",
+        "CACHE_CREATED",
+        "CACHE_HIT",
+        "CACHE_REJECTED",
+        "CACHE_INVALIDATED",
+        "CACHE_EXPIRED",
+        "RETRIEVAL_ALLOWED",
+        "RETRIEVAL_DENIED",
+      ],
+    },
+  });
   await seedMuseumArchive();
 };
 
