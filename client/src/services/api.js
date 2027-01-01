@@ -59,7 +59,13 @@ export const api = {
   getHealth: () => request('/api/health'),
   getArchiveStats: () => request('/api/archive/stats'),
   getSources: () => request('/api/sources'),
+  getSourceLineage: (id) => request(`/api/sources/${encodeURIComponent(id)}/lineage`),
   getConsents: () => request('/api/consent'),
   getCacheStats: () => request('/api/cache/stats'),
   getAuditLogs: (limit = 8) => request(`/api/audit?limit=${encodeURIComponent(limit)}`),
+  queryRetrieval: (payload) =>
+    request('/api/retrieval/query', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 }
